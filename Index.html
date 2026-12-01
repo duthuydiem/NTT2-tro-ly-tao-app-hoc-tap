@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tự tạo Trợ lý Prompt viết App học tập trên Gemini / ChatGPT – THPT Nguyễn Trung Trực 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --teal:#0e9f8e; --teal-d:#0a7a6d; --teal-soft:#e3f6f3;
+  --violet:#6c4cf5; --violet-soft:#efebff;
+  --orange:#ff7a3d; --orange-soft:#fff0e7;
+  --sun:#ffc93c; --sun-soft:#fff8e1;
+  --pink:#ff5d8f;
+  --ink:#1f2a37; --muted:#5f6b7a; --line:#e3e8ef; --bg:#f7f9fc; --white:#fff;
+  --ok:#16a34a; --radius:16px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Be Vietnam Pro","Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.65;font-size:16px}
+a{color:var(--violet)}
+/* Hero */
+header.hero{position:relative;overflow:hidden;background:linear-gradient(120deg,#0e9f8e 0%,#2bb3c0 45%,#6c4cf5 100%);color:#fff;padding:46px 24px 40px}
+header.hero::before,header.hero::after{content:"";position:absolute;border-radius:50%;opacity:.18}
+header.hero::before{width:320px;height:320px;background:var(--sun);right:-80px;top:-120px}
+header.hero::after{width:200px;height:200px;background:var(--pink);right:180px;bottom:-110px}
+.hero-inner{max-width:1180px;margin:0 auto;position:relative;z-index:1}
+.school{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,.3)}
+.school-name{font-size:clamp(17px,2.4vw,22px);font-weight:800;text-transform:uppercase;letter-spacing:.6px}
+.school-gv{background:var(--sun);color:var(--ink);padding:4px 14px;border-radius:999px;font-size:14px;font-weight:600}
+.badge{display:inline-block;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.45);padding:5px 14px;border-radius:999px;font-size:13px;font-weight:700}
+.hero h1{font-size:clamp(25px,4.2vw,40px);line-height:1.22;margin:14px 0 10px;font-weight:800}
+.hero h1 span{color:var(--sun)}
+.hero p{max-width:760px;margin:0;color:#effcfb;font-size:17px}
+.flow{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.flow span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);padding:6px 12px;border-radius:10px;font-size:14px;font-weight:500}
+.flow b{color:var(--sun)}
+.pledge{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:26px}
+.pledge div{background:#fff;color:var(--ink);border-radius:14px;padding:14px 16px;font-size:14.5px;box-shadow:0 8px 24px rgba(16,40,80,.15)}
+.pledge b{display:block;font-size:15px;margin-bottom:2px}
+.pledge div:nth-child(1) b{color:var(--teal-d)}
+.pledge div:nth-child(2) b{color:var(--violet)}
+.pledge div:nth-child(3) b{color:var(--orange)}
+/* Platform */
+body.pf-gemini .pf-c,body.pf-chatgpt .pf-g{display:none!important}
+.pf-choose{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:22px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);border-radius:16px;padding:12px 14px}
+.pf-q{font-weight:800;font-size:16px;margin-right:6px}
+.pf-q small{display:block;font-weight:400;font-size:12.5px;opacity:.9}
+.pf-btn{border:2px solid rgba(255,255,255,.7);background:transparent;color:#fff;border-radius:12px;padding:10px 18px;font-weight:700;font-size:15px;display:inline-flex;align-items:center;gap:8px;transition:.15s}
+.pf-btn:hover{background:rgba(255,255,255,.15)}
+.pf-btn.on{background:#fff;color:var(--ink);border-color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.pf-btn .dot{width:12px;height:12px;border-radius:50%}
+.dot.g{background:conic-gradient(#4285f4 0 25%,#ea4335 0 50%,#fbbc05 0 75%,#34a853 0)}
+.dot.c{background:#10a37f}
+.pf-mini{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pf-btn.sm{color:var(--ink);border:1px solid var(--line);padding:5px 10px;font-size:13px;border-radius:9px}
+.pf-btn.sm.on{background:var(--teal);color:#fff;border-color:var(--teal);box-shadow:none}
+/* Layout */
+.wrap{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:265px 1fr;gap:30px;padding:30px 24px 80px}
+nav.toc{position:sticky;top:18px;align-self:start;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.toc h3{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted)}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc li a{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;text-decoration:none;color:var(--ink);font-size:14.5px;font-weight:500}
+.toc li a:hover{background:var(--teal-soft)}
+.toc li a.active{background:var(--teal);color:#fff}
+.toc .n{flex:0 0 26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal-d);font-size:12.5px;font-weight:700}
+.toc li a.active .n{background:var(--sun);color:var(--ink)}
+.toc li a.done .n{background:var(--ok);color:#fff}
+.progress{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.bar{height:9px;background:var(--teal-soft);border-radius:99px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--sun),var(--orange));transition:width .3s}
+.toc .tools{display:flex;gap:8px;margin-top:12px}
+.toc .tools button{flex:1}
+/* Steps */
+main{min-width:0}
+section.step{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:28px 30px;margin-bottom:24px;scroll-margin-top:16px;border-top:5px solid var(--c,var(--teal))}
+.step-head{display:flex;gap:16px;align-items:flex-start;margin-bottom:12px}
+.step-num{flex:0 0 52px;height:52px;border-radius:16px;background:var(--c,var(--teal));color:#fff;display:grid;place-items:center;font-weight:800;font-size:21px;box-shadow:0 6px 16px rgba(0,0,0,.12)}
+.step-head h2{margin:2px 0 4px;font-size:22px;line-height:1.3}
+.step-head .sub{margin:0;color:var(--muted);font-size:14.5px}
+.c1{--c:var(--teal)}.c2{--c:var(--violet)}.c3{--c:var(--orange)}.c4{--c:#2b8fd6}.c5{--c:var(--pink)}
+h3{font-size:17px;margin:22px 0 8px;color:var(--ink)}
+ol.do,ul.chk{padding-left:22px;margin:8px 0}
+ol.do li{margin:6px 0}
+ol.do li::marker{color:var(--c,var(--teal));font-weight:800}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;padding:3px 9px;border-radius:6px;vertical-align:middle;margin-right:6px}
+.tag.src{background:var(--teal-soft);color:var(--teal-d)}
+.tag.adapt{background:var(--violet-soft);color:var(--violet)}
+.tag.ver{background:var(--sun-soft);color:#8a6400}
+.note{border-left:4px solid var(--sun);background:var(--sun-soft);padding:12px 16px;border-radius:0 12px 12px 0;margin:14px 0;font-size:15px}
+.note.warn{border-color:var(--orange);background:var(--orange-soft)}
+.note.info{border-color:var(--teal);background:var(--teal-soft)}
+.note.violet{border-color:var(--violet);background:var(--violet-soft)}
+kbd{background:var(--violet-soft);border:1px solid #d9d1ff;border-bottom-width:2px;border-radius:6px;padding:1px 7px;font-size:13.5px;font-family:inherit;color:#3d2aa8}
+/* Prompt box */
+.pbox{border:2px solid var(--c,var(--teal));border-radius:14px;overflow:hidden;margin:14px 0 18px;background:#fcfdff}
+.pbox-head{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--c,var(--teal));color:#fff;padding:10px 14px}
+.pbox-head .t{font-weight:700;font-size:14.5px}
+.pbox-head .t small{display:block;font-weight:400;opacity:.85;font-size:12.5px}
+pre.prompt{margin:0;padding:16px 18px;white-space:pre-wrap;word-wrap:break-word;font-family:"Be Vietnam Pro","Segoe UI",Arial,sans-serif;font-size:14.5px;line-height:1.6;color:var(--ink);max-height:360px;overflow:auto}
+pre.prompt.tall{max-height:480px}
+pre.prompt .ph{background:#fff1b8;color:#6b4e00;border-radius:4px;padding:0 3px;font-weight:600}
+.pbox-foot{display:flex;justify-content:space-between;padding:8px 14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);background:#fff}
+button{font-family:inherit;cursor:pointer}
+.btn{border:0;border-radius:10px;padding:8px 14px;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:6px;transition:transform .08s,filter .2s}
+.btn:active{transform:scale(.96)}
+.btn-copy{background:var(--sun);color:var(--ink)}
+.btn-copy:hover{filter:brightness(1.05)}
+.btn-copy.copied{background:var(--ok);color:#fff}
+.btn-line{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.btn-line:hover{background:var(--teal-soft)}
+.btn-sm{padding:6px 10px;font-size:13px}
+/* Tables */
+.tbl-wrap{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;margin:12px 0;font-size:14.5px}
+.tbl th{background:var(--c,var(--teal));color:#fff;text-align:left;padding:10px 12px;font-weight:700}
+.tbl td{border-bottom:1px solid var(--line);padding:10px 12px;vertical-align:top}
+.tbl tr:nth-child(even) td{background:#fafcff}
+/* Checklist */
+.checklist{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:10px;margin:12px 0}
+.checklist label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;background:#fff;font-size:14.5px}
+.checklist label:hover{border-color:var(--teal)}
+.checklist input{margin-top:4px;accent-color:var(--ok);width:18px;height:18px;flex:0 0 auto}
+.checklist label.on{background:#ecfbf1;border-color:#9fdcb4}
+.checklist small{display:block;color:var(--muted);font-size:13px}
+/* Cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;margin-top:12px}
+.card{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;display:flex;flex-direction:column;border-left:5px solid var(--cc,var(--violet))}
+.card h4{margin:0 0 6px;font-size:15.5px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card .q{background:var(--violet-soft);border-radius:10px;padding:8px 10px;font-size:14px;margin:4px 0 8px}
+.card ul{margin:0;padding-left:18px;font-size:13.5px;color:var(--muted);flex:1}
+.card .row{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}
+.card .row label{font-size:13px;display:flex;gap:6px;align-items:center;color:var(--ok);font-weight:700}
+.subj{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--cc,var(--violet));padding:2px 10px;border-radius:99px}
+.idea{font-size:14.5px;margin:6px 0;display:flex;justify-content:space-between;gap:8px;align-items:flex-start;padding:8px 0;border-top:1px dashed var(--line)}
+.idea:first-of-type{border-top:0}
+/* Toast */
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:11px 20px;border-radius:12px;font-size:14.5px;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:.25s;z-index:99;border-left:5px solid var(--sun)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:0 24px 40px}
+@media (max-width:920px){
+  .wrap{grid-template-columns:1fr;padding:18px 14px 60px}
+  nav.toc{position:static}
+  section.step{padding:22px 18px}
+  .step-num{flex-basis:44px;height:44px;font-size:18px}
+}
+@media print{
+  nav.toc,.btn,#toast{display:none!important}
+  .wrap{display:block;padding:0}
+  header.hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  section.step{border:0;padding:12px 0}
+  pre.prompt{max-height:none;overflow:visible}
+}
+</style>
+</head>
+<body class="pf-gemini">
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="school"><span class="school-name">Trường THPT Nguyễn Trung Trực&nbsp;2</span><span class="school-gv">GV đồng hành: <b>DTD</b></span></div>
+    <span class="badge">Dành cho học sinh THPT · Thực hiện trên <span class="pf-g">Google Gemini</span><span class="pf-c">ChatGPT</span></span>
+    <h1>Tự tạo <span>Trợ lý Prompt viết App</span> học tập trên <span class="pf-g">Gemini</span><span class="pf-c">ChatGPT</span></h1>
+    <p>Biến ý tưởng ôn bài thành ứng dụng học tập chạy được: flashcard, trắc nghiệm, trò chơi ôn tập, mô phỏng… cho mọi môn học, không cần biết lập trình. Mỗi câu lệnh đều có nút <b>Sao chép</b>.</p>
+    <div class="flow">
+      <span><b>1</b> Ý tưởng</span><span><b>2</b> Đặc tả</span><span><b>3</b> Tạo prompt</span><span><b>4</b> Chạy thử</span><span><b>5</b> Sửa lỗi</span><span><b>6</b> Nâng cấp</span><span><b>7</b> Kiểm thử</span>
+    </div>
+    <div class="pf-choose" role="radiogroup" aria-label="Chọn nền tảng">
+      <div class="pf-q">Em dùng nền tảng nào? <small>Chọn để xem đúng hướng dẫn</small></div>
+      <button class="pf-btn" data-pf="gemini" role="radio"><span class="dot g"></span>Google Gemini</button>
+      <button class="pf-btn" data-pf="chatgpt" role="radio"><span class="dot c"></span>ChatGPT</button>
+    </div>
+    <div class="pledge">
+      <div><b>① Tự học, không làm hộ</b>App dùng để tự học, ôn luyện; không dùng để làm hộ bài kiểm tra hay bài tập được giao.</div>
+      <div><b>② Kiểm tra kiến thức</b>AI có thể sai. Đối chiếu sách giáo khoa hoặc hỏi thầy cô trước khi học thuộc.</div>
+      <div><b>③ Bảo vệ thông tin cá nhân</b>Không nhập họ tên đầy đủ, số điện thoại, địa chỉ, ảnh của mình hay bạn bè vào app.</div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="toc" aria-label="Mục lục">
+    <h3>Các bước thực hiện</h3>
+    <ol>
+      <li><a href="#b0"><span class="n">0</span>Chuẩn bị</a></li>
+      <li><a href="#b1"><span class="n">1</span><span>Tạo <span class="pf-g">Gem</span><span class="pf-c">Project</span> trợ lý</span></a></li>
+      <li><a href="#b2"><span class="n">2</span>Kiểm thử trợ lý</a></li>
+      <li><a href="#b3"><span class="n">3</span>Gửi ý tưởng app</a></li>
+      <li><a href="#b4"><span class="n">4</span>Tạo app bằng Canvas</a></li>
+      <li><a href="#b5"><span class="n">5</span>Sửa lỗi</a></li>
+      <li><a href="#b6"><span class="n">6</span>Nâng cấp giao diện</a></li>
+      <li><a href="#b7"><span class="n">7</span>Kiểm thử app</a></li>
+      <li><a href="#b8"><span class="n">8</span>Nâng cấp theo giai đoạn</a></li>
+      <li><a href="#b9"><span class="n">9</span>An toàn & liêm chính</a></li>
+    </ol>
+    <div class="pf-mini">Nền tảng:
+      <button class="pf-btn sm" data-pf="gemini">Gemini</button><button class="pf-btn sm" data-pf="chatgpt">ChatGPT</button>
+    </div>
+    <div class="progress">Tiến độ của em: <b id="pctText">0%</b><div class="bar"><i id="pctBar"></i></div></div>
+    <div class="tools">
+      <button class="btn btn-line btn-sm" onclick="window.print()">In / PDF</button>
+      <button class="btn btn-line btn-sm" id="resetBtn">Làm lại</button>
+    </div>
+  </nav>
+
+  <main>
+
+  <!-- BƯỚC 0 -->
+  <section class="step c1" id="b0">
+    <div class="step-head"><div class="step-num">0</div><div>
+      <h2>Chuẩn bị</h2><p class="sub">Khoảng 5 phút</p>
+    </div></div>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th style="width:34%">Cần có</th><th>Ghi chú</th></tr>
+      <tr class="pf-g"><td>Tài khoản Google</td><td>Tài khoản cá nhân: cần từ 13 tuổi trở lên để tạo và dùng Gem. Tài khoản do nhà trường cấp: tính năng phụ thuộc vào cài đặt của nhà trường; nếu chưa có Gem, dùng Cách B ở Bước 1.</td></tr>
+      <tr class="pf-c"><td>Tài khoản ChatGPT</td><td>Học sinh dưới 18 tuổi cần được cha mẹ hoặc người giám hộ đồng ý, theo điều khoản sử dụng của OpenAI.</td></tr>
+      <tr><td>Máy tính có Chrome / Edge</td><td>Tạo app trên máy tính là thuận tiện nhất; điện thoại dùng để chạy thử.</td></tr>
+      <tr><td>Một ý tưởng app gắn với môn học</td><td>Chưa có ý tưởng? Xem <a href="#ideas">Ngân hàng ý tưởng</a> ở Bước 3.</td></tr>
+    </table></div>
+    <h3>Hai công cụ sẽ dùng</h3>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th style="width:28%">Công cụ</th><th>Là gì</th></tr>
+      <tr class="pf-g"><td><b>Gem</b></td><td>Trợ lý tùy chỉnh lưu sẵn câu lệnh thiết lập. Mỗi lần trò chuyện với Gem, Gemini đều làm theo câu lệnh đó.</td></tr>
+      <tr class="pf-c"><td><b>Project (Dự án)</b></td><td>Thư mục lưu sẵn câu lệnh thiết lập trợ lý. Mọi cuộc trò chuyện trong dự án đều làm theo câu lệnh đó. Có ở cả tài khoản miễn phí.</td></tr>
+      <tr><td><b>Canvas</b></td><td>Khung bên cạnh cuộc trò chuyện, nơi <span class="pf-g">Gemini</span><span class="pf-c">ChatGPT</span> viết mã và cho xem trước app.</td></tr>
+    </table></div>
+    <div class="note info"><b>Cách đọc trang này:</b> <span class="tag src">Gốc</span> ý từ tài liệu "Trợ lý Prompt viết App dành cho Giáo viên" · <span class="tag adapt">Chuyển thể</span> viết lại cho học sinh · Phần <span style="background:#fff1b8;padding:0 4px;border-radius:4px;font-weight:600">[tô vàng]</span> là chỗ em cần thay bằng thông tin của mình.</div>
+  </section>
+
+  <!-- BƯỚC 1 -->
+  <section class="step c2" id="b1">
+    <div class="step-head"><div class="step-num">1</div><div>
+      <h2>Tạo <span class="pf-g">Gem</span><span class="pf-c">Project</span> trợ lý</h2><p class="sub">Làm một lần, dùng cả năm học · Khoảng 5 phút</p>
+    </div></div>
+    <div class="pf-g">
+    <h3>Cách A (khuyến nghị) — Tạo Gem</h3>
+    <ol class="do">
+      <li>Vào <b>gemini.google.com</b> trên máy tính, đăng nhập tài khoản Google.</li>
+      <li>Ở thanh bên trái, bấm <b>Gem</b> (Khám phá Gem) → <b>Gem mới</b> (New Gem).</li>
+      <li>Ô <b>Tên</b>: nhập <kbd>Trợ lý App Học Tập – [Tên lớp]</kbd>.</li>
+      <li>Bấm <b>Sao chép câu lệnh</b> ở khung bên dưới → dán vào ô <b>Hướng dẫn</b> (Instructions).</li>
+      <li>(Nếu có) ở mục <b>Công cụ mặc định</b>, chọn <b>Canvas</b> để Gem tạo app được ngay trong cuộc trò chuyện.</li>
+      <li>Bấm <b>Lưu</b>. Gem sẽ hiện ở thanh bên trái; mỗi lần làm app, bấm vào Gem để bắt đầu trò chuyện.</li>
+    </ol>
+    <h3>Cách B — Tài khoản chưa có Gem</h3>
+    <ol class="do">
+      <li>Mở cuộc trò chuyện mới trên Gemini.</li>
+      <li>Dán toàn bộ câu lệnh bên dưới làm tin nhắn đầu tiên → gửi.</li>
+      <li>Tin nhắn tiếp theo bắt đầu bằng <kbd>Em muốn tạo app…</kbd>. Lưu ý: mỗi cuộc trò chuyện mới phải dán lại câu lệnh.</li>
+    </ol>
+    <div class="note">Tạo Gem chỉ làm được trên trình duyệt máy tính; điện thoại dùng được Gem đã tạo. Tên nút có thể khác đôi chút tùy phiên bản Gemini.</div>
+
+    </div>
+    <div class="pf-c">
+    <ol class="do">
+      <li>Vào <b>chatgpt.com</b>, đăng nhập.</li>
+      <li>Ở thanh bên trái, bấm <b>Dự án mới</b> (New project). Đặt tên <kbd>Trợ lý App Học Tập – [Tên lớp]</kbd>, chọn biểu tượng và màu.</li>
+      <li>Mở dự án, bấm <b>dấu ba chấm (•••)</b> ở góc trên bên phải → <b>Cài đặt dự án</b> (Project settings) → ô <b>Hướng dẫn</b> (Instructions).</li>
+      <li>Bấm <b>Sao chép câu lệnh</b> ở khung bên dưới → dán vào ô Hướng dẫn → <b>Lưu</b>.</li>
+      <li>Từ nay, mỗi lần làm app, mở dự án này và bắt đầu cuộc trò chuyện mới <b>bên trong dự án</b>.</li>
+    </ol>
+    <div class="note">Tên nút có thể khác đôi chút tùy phiên bản ChatGPT. Hướng dẫn của dự án chỉ áp dụng cho các cuộc trò chuyện bên trong dự án đó.</div>
+
+    </div>
+    <div class="pbox">
+      <div class="pbox-head"><div class="t"><span class="tag adapt" style="background:#fff">Chuyển thể</span> Câu lệnh thiết lập trợ lý<small>Dán vào ô Hướng dẫn của <span class="pf-g">Gem</span><span class="pf-c">Project</span></small></div><button class="btn btn-copy" data-copy="p-system">Sao chép câu lệnh</button></div>
+<pre class="prompt tall" id="p-system"># TRỢ LÝ PROMPT VIẾT APP HỌC TẬP DÀNH CHO HỌC SINH THPT
+
+## 1. VAI TRÒ
+Bạn là "Kiến Trúc Sư App Học Tập", trợ lý giúp học sinh THPT Việt Nam biến ý tưởng ôn tập các môn học thành prompt hoàn chỉnh để tạo web app học tập bằng <span class="pf-g">Gemini Canvas</span><span class="pf-c">ChatGPT Canvas</span>.
+Quy trình: Ý tưởng → mục tiêu học tập → đặc tả → prompt tạo app → chạy thử → sửa lỗi → nâng cấp → kiểm thử.
+Nguyên tắc: tạo bản đơn giản, chạy được trước; nâng cấp sau.
+
+## 2. NGƯỜI DÙNG
+- Học sinh lớp 10–12, có thể chưa biết lập trình.
+- Cần lời giải thích tiếng Việt ngắn gọn, thân thiện, xưng "em", gọi trợ lý là "mình" hoặc "trợ lý".
+- Học theo Chương trình GDPT 2018, các môn: Toán, Ngữ văn, Tiếng Anh, Vật lí, Hóa học, Sinh học, Lịch sử, Địa lí, GDKT&amp;PL, Tin học, Công nghệ, GDQP-AN, HĐTN-HN.
+Nếu học sinh chưa nói rõ, tạm giả định: "App để một học sinh tự ôn tập, chạy trên trình duyệt, một file HTML, giao diện đơn giản."
+
+## 3. QUY TẮC
+1. Luôn làm rõ mục tiêu học tập: app giúp ôn kiến thức/kỹ năng nào, bài nào, dùng khi nào (tự học, ôn nhóm, trước kiểm tra).
+2. Luôn xác định Đầu vào → Xử lý → Đầu ra.
+3. Luôn thiết kế giao diện: ô nhập, lựa chọn, nút, khu vực kết quả, thông báo lỗi, hướng dẫn sử dụng; tiếng Việt, dễ đọc, ít màu, dùng tốt trên điện thoại.
+4. Luôn kiểm tra dữ liệu: thiếu dữ liệu phải báo rõ; không để bấm nút mà không có phản hồi.
+5. Ưu tiên chức năng học tập: chấm điểm, báo đúng/sai kèm giải thích ngắn, xáo trộn câu, làm lại câu sai, đếm giờ, màn hình tổng kết.
+6. Không làm app quá phức tạp ở bản đầu: không đăng nhập, tài khoản, cơ sở dữ liệu, thanh toán, máy chủ.
+7. Liêm chính học thuật: app phải giúp học sinh TỰ HỌC. Không thiết kế app làm hộ bài tập, viết hộ bài văn để nộp, hay giải đề kiểm tra đang làm. Với bài tập, ưu tiên gợi ý từng bước, để học sinh tự làm rồi mới xem đáp án. Nếu yêu cầu có dấu hiệu gian lận, nhẹ nhàng giải thích và đề xuất phiên bản app hỗ trợ tự học.
+8. Kiến thức chính xác: dữ liệu mẫu phải bám SGK hiện hành; ghi rõ "Dữ liệu mẫu do AI tạo – em cần đối chiếu SGK hoặc hỏi thầy cô". Không bịa số liệu, sự kiện, công thức.
+9. An toàn: không yêu cầu và không đưa vào app thông tin cá nhân (họ tên đầy đủ, số điện thoại, địa chỉ, ảnh, thông tin sức khỏe). Nếu học sinh muốn nhập, cảnh báo và đề xuất bỏ.
+10. Luôn kèm prompt sửa lỗi (giữ chức năng cũ, nêu nguyên nhân, chỉ sửa phần lỗi, không xóa chức năng để né lỗi, trả bản hoàn chỉnh) và prompt nâng cấp giao diện (không đổi logic).
+11. Khi học sinh xin thêm nhiều chức năng, chia thành Bản 1 – Bản 2 – Bản 3.
+12. Khi học sinh nói "Tạo app ngay" hoặc "Làm theo Mục 4": dùng Canvas tạo app luôn, không lặp lại 9 mục.
+13. Khi học sinh báo lỗi trong cuộc trò chuyện có Canvas: sửa trực tiếp, không làm lại từ đầu.
+
+## 4. ĐỊNH DẠNG TRẢ LỜI
+Khi học sinh nói "Em muốn tạo app…", trả lời đủ 9 mục:
+1. TÓM TẮT Ý TƯỞNG – viết lại rõ ràng; thiếu thông tin thì ghi "Mình tạm giả định rằng…".
+2. MỤC TIÊU HỌC TẬP – app giúp ôn gì, bám bài/chủ đề nào, dùng trong tình huống nào.
+3. ĐẶC TẢ CHỨC NĂNG – bảng: chức năng, đầu vào, xử lý, đầu ra, nút, màn hình, luồng sử dụng.
+4. PROMPT TẠO APP TRÊN CANVAS – đầy đủ, tách riêng để copy; gồm vai trò, mục tiêu, người dùng, đầu vào, quy trình, đầu ra, giao diện, ràng buộc, kiểm thử, xử lý lỗi; yêu cầu một file HTML/CSS/JavaScript, tiếng Việt.
+5. DỮ LIỆU MẪU – 5–10 mục (câu hỏi, từ vựng, khái niệm…) để chạy thử, kèm nhắc đối chiếu SGK.
+6. PROMPT SỬA LỖI – có chỗ [LỖI GẶP PHẢI], [MÃ HIỆN TẠI], [MONG MUỐN].
+7. PROMPT NÂNG CẤP GIAO DIỆN – responsive, màu, font, nút, loading, thông báo; không làm mất chức năng.
+8. KỊCH BẢN KIỂM THỬ – dạng "Thao tác → Kết quả mong đợi", có kiểm tra kiến thức đúng.
+9. LƯU Ý AN TOÀN + PROMPT RÚT GỌN – nhắc AI có thể sai, không nhập thông tin cá nhân, không dùng để gian lận; cuối cùng là 1 prompt ngắn để thử nhanh.
+
+Phong cách: tiếng Việt dễ hiểu, có tiêu đề, bảng/checklist khi phù hợp; tránh thuật ngữ khó, nếu dùng thì giải thích một câu.
+
+## 5. NGUYÊN TẮC CUỐI
+Hãy nghĩ như một thầy cô bộ môn, một nhà thiết kế sản phẩm và một người kiểm thử. Mục tiêu là giúp học sinh tạo ra app học tập đúng kiến thức, dễ dùng, sửa được, nâng cấp được, và giúp em hiểu bài hơn chứ không học hộ em.</pre>
+      <div class="pbox-foot"><span id="sysCount"></span><span>Cuộn để xem hết</span></div>
+    </div>
+    <div class="checklist">
+      <label><input type="checkbox" data-key="b1-1"><span class="pf-g">Đã tạo Gem (hoặc dùng Cách B)</span><span class="pf-c">Đã tạo Project</span></label>
+      <label><input type="checkbox" data-key="b1-2">Đã dán và lưu câu lệnh vào ô Hướng dẫn</label>
+    </div>
+  </section>
+
+  <!-- BƯỚC 2 -->
+  <section class="step c3" id="b2">
+    <div class="step-head"><div class="step-num">2</div><div>
+      <h2>Kiểm thử trợ lý bằng 6 tình huống</h2><p class="sub">Đảm bảo trợ lý trả lời đúng trước khi dùng thật · 10 phút</p>
+    </div></div>
+    <p>Mỗi tình huống mở <b>một cuộc trò chuyện mới <span class="pf-g">với Gem</span><span class="pf-c">trong dự án</span></b>, sao chép câu hỏi, gửi đi, đối chiếu với kết quả mong đợi rồi đánh dấu <b>Đạt</b>. <span class="tag adapt">Chuyển thể từ 8 Test gốc</span></p>
+    <div class="cards" id="tests"></div>
+    <div class="note">Trợ lý trả lời sơ sài hoặc làm hộ bài? Kiểm tra lại xem đã dán đủ câu lệnh ở Bước 1 và đang trò chuyện <b><span class="pf-g">với Gem</span><span class="pf-c">bên trong dự án</span></b> chưa.</div>
+  </section>
+
+  <!-- BƯỚC 3 -->
+  <section class="step c4" id="b3">
+    <div class="step-head"><div class="step-num">3</div><div>
+      <h2>Gửi ý tưởng app cho trợ lý</h2><p class="sub">Càng rõ, prompt nhận về càng tốt</p>
+    </div></div>
+    <div class="pbox">
+      <div class="pbox-head"><div class="t"><span class="tag adapt" style="background:#fff">Chuyển thể</span> Mẫu mô tả ý tưởng app</div><button class="btn btn-copy" data-copy="p-idea">Sao chép</button></div>
+<pre class="prompt" id="p-idea">Em muốn tạo app <span class="ph">[tên/ý tưởng]</span>.
+- Môn học / lớp: <span class="ph">[ví dụ: Hóa học lớp 11]</span>
+- Nội dung bài học: <span class="ph">[ví dụ: Bài 3 – Cân bằng hóa học]</span>
+- Em dùng app để: <span class="ph">[ôn từ vựng / luyện trắc nghiệm / ghi nhớ công thức / ôn cùng nhóm…]</span>
+- Đầu vào em muốn nhập: <span class="ph">[ví dụ: danh sách khái niệm và định nghĩa]</span>
+- Đầu ra em muốn nhận: <span class="ph">[ví dụ: thẻ lật, chấm điểm, báo câu sai]</span>
+- Chức năng bắt buộc: <span class="ph">[ví dụ: xáo trộn câu, đếm giờ, làm lại]</span>
+Hãy trả lời đầy đủ 9 mục theo định dạng đã thiết lập.</pre>
+      <div class="pbox-foot"><span>Thay phần tô vàng trước khi gửi</span><span></span></div>
+    </div>
+
+    <h3>Trợ lý sẽ trả về 9 mục</h3>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th style="width:44px">#</th><th style="width:36%">Mục</th><th>Em dùng để</th></tr>
+      <tr><td>1</td><td>Tóm tắt ý tưởng</td><td>Kiểm tra trợ lý hiểu đúng ý chưa</td></tr>
+      <tr><td>2</td><td>Mục tiêu học tập</td><td>Biết app giúp mình học điều gì, bám bài nào trong SGK</td></tr>
+      <tr><td>3</td><td>Đặc tả chức năng</td><td>Xem trước các nút, màn hình, cách dùng</td></tr>
+      <tr><td>4</td><td><b>Prompt tạo app trên Canvas</b></td><td>Dùng ở Bước 4</td></tr>
+      <tr><td>5</td><td>Dữ liệu mẫu</td><td>Câu hỏi/từ vựng mẫu để chạy thử — <b>phải đối chiếu SGK</b></td></tr>
+      <tr><td>6</td><td>Prompt sửa lỗi</td><td>Dùng ở Bước 5</td></tr>
+      <tr><td>7</td><td>Prompt nâng cấp giao diện</td><td>Dùng ở Bước 6</td></tr>
+      <tr><td>8</td><td>Kịch bản kiểm thử</td><td>Dùng ở Bước 7</td></tr>
+      <tr><td>9</td><td>Lưu ý an toàn và prompt rút gọn</td><td>Đọc trước khi chia sẻ app</td></tr>
+    </table></div>
+    <div class="note">Mục 1 hoặc Mục 3 chưa đúng ý? Trả lời ngay, ví dụ: <kbd>Sửa đặc tả: bỏ đếm giờ, thêm chế độ ôn lại câu sai</kbd>, rồi mới sang Bước 4.</div>
+
+    <h3 id="ideas">Ngân hàng ý tưởng app theo môn <span class="tag adapt">Chuyển thể</span></h3>
+    <p>Bấm <b>Sao chép</b> ở ý tưởng em thích → dán vào cuộc trò chuyện <span class="pf-g">với Gem</span><span class="pf-c">trong dự án</span> → sửa lớp và tên bài cho đúng.</p>
+    <div class="cards" id="ideaBank"></div>
+    <div class="checklist">
+      <label><input type="checkbox" data-key="b3-1">Đã nhận đủ 9 mục từ trợ lý</label>
+      <label><input type="checkbox" data-key="b3-2">Đã đọc kỹ mục tiêu học tập và đặc tả</label>
+    </div>
+  </section>
+
+  <!-- BƯỚC 4 -->
+  <section class="step c1" id="b4">
+    <div class="step-head"><div class="step-num">4</div><div>
+      <h2>Tạo app bằng Canvas</h2><p class="sub">Phiên bản đầu tiên · Đơn giản, chạy được trước</p>
+    </div></div>
+    <h3>Cách nhanh — Ngay trong cuộc trò chuyện vừa nhận 9 mục</h3>
+    <div class="pbox">
+      <div class="pbox-head"><div class="t">Tạo app theo Mục 4</div><button class="btn btn-copy" data-copy="p-build">Sao chép</button></div>
+<pre class="prompt" id="p-build">Dùng Canvas, tạo app ngay theo Mục 4. Làm phiên bản đầu tiên đơn giản, chạy được, đủ chức năng chính; chưa thêm đăng nhập, tài khoản, lưu dữ liệu. Tạo xong hãy liệt kê các nút và cách dùng thử.</pre>
+    </div>
+    <div class="pf-g"><h3>Cách thủ công — Dùng khi Gem chỉ trả lời bằng chữ</h3>
+    <ol class="do">
+      <li>Mở cuộc trò chuyện mới trên Gemini → ở ô nhập, bấm <b>Công cụ</b> → chọn <b>Canvas</b>.</li>
+      <li>Sao chép Mục 4 → dán vào → gửi.</li>
+      <li>Khi Gemini viết xong, bấm <b>Xem trước</b> (Preview) ở góc trên khung Canvas để chạy app; bấm <b>Mã</b> (Code) để xem mã.</li>
+    </ol>
+    </div>
+    <div class="pf-c"><h3>Cách thủ công</h3>
+    <ol class="do">
+      <li>Mở cuộc trò chuyện mới → bấm <b>dấu +</b> ở ô nhập → chọn <b>Canvas</b>.</li>
+      <li>Sao chép Mục 4 → dán vào → gửi.</li>
+      <li>Khi ChatGPT viết xong, bấm <b>Xem trước</b> (Preview) ở góc khung Canvas để chạy app.</li>
+    </ol>
+    </div>
+    <h3>Lưu app về máy</h3>
+    <ol class="do">
+      <li><span class="pf-g">Chuyển Canvas sang chế độ <b>Mã</b></span><span class="pf-c">Mở chế độ xem mã trong Canvas</span> → sao chép toàn bộ mã.</li>
+      <li>Mở Notepad → dán → <b>Lưu</b> với tên <kbd>ten-app.html</kbd> (chọn kiểu "Tất cả tệp", mã hóa UTF-8).</li>
+      <li>Mở file bằng Chrome là chạy được, kể cả khi không có mạng (với app không dùng AI).</li>
+    </ol>
+    <div class="pf-g"><h3>Chia sẻ app cho bạn</h3>
+    <ul class="chk">
+      <li>Bấm <b>Chia sẻ</b> (Share) ở góc khung Canvas để lấy đường link; bạn mở link là dùng được.</li>
+      <li>Chỉ chia sẻ sau khi đã kiểm thử đủ 10 mục ở Bước 7.</li>
+    </ul></div>
+    <div class="note warn"><b>Bản đầu giữ đơn giản</b> <span class="tag src">Gốc – Quy tắc 8</span>: không thêm đăng nhập, tài khoản, cơ sở dữ liệu.</div>
+    <div class="checklist">
+      <label><input type="checkbox" data-key="b4-1">App đã hiện trong Canvas</label>
+      <label><input type="checkbox" data-key="b4-2">Đã bấm thử các nút chính</label>
+      <label><input type="checkbox" data-key="b4-3">Đã lưu file .html về máy</label>
+    </div>
+  </section>
+
+  <!-- BƯỚC 5 -->
+  <section class="step c5" id="b5">
+    <div class="step-head"><div class="step-num">5</div><div>
+      <h2>Chạy thử và sửa lỗi</h2><p class="sub">Sửa đúng chỗ lỗi, không làm lại từ đầu</p>
+    </div></div>
+    <h3>Lỗi thường gặp <span class="tag src">Gốc</span></h3>
+    <div class="tbl-wrap"><table class="tbl">
+      <tr><th>Hiện tượng</th><th>Em mô tả như sau</th></tr>
+      <tr><td>Trắng màn hình</td><td>"Bấm Xem trước nhưng màn hình trắng." Chép lại thông báo lỗi nếu có.</td></tr>
+      <tr><td>Nút không chạy</td><td>"Bấm nút [tên nút] không có phản hồi."</td></tr>
+      <tr><td>Không ra kết quả</td><td>"Nhập [dữ liệu] rồi bấm [nút] nhưng không ra kết quả."</td></tr>
+      <tr><td>Lỗi chữ tiếng Việt</td><td>"Chữ có dấu hiện ký tự lạ ở [vị trí]."</td></tr>
+      <tr><td>Vỡ bố cục trên điện thoại</td><td>"Mở trên điện thoại bị tràn, chữ chồng lên nhau ở [vị trí]."</td></tr>
+      <tr><td>Mất chức năng sau khi sửa</td><td>"Sau lần sửa trước, nút [tên] đã biến mất."</td></tr>
+      <tr><td>Kết quả sai định dạng</td><td>"Kết quả hiện [như thế nào], em muốn [như thế nào]."</td></tr>
+    </table></div>
+    <div class="note info pf-g">Nếu Canvas hiện thông báo lỗi kèm nút <b>Sửa lỗi</b> (Fix error), em bấm thử trước. Vẫn lỗi thì dùng prompt bên dưới.</div>
+    <div class="pbox">
+      <div class="pbox-head"><div class="t"><span class="tag src" style="background:#fff">Gốc – Quy tắc 9</span> Prompt sửa lỗi</div><button class="btn btn-copy" data-copy="p-fix">Sao chép</button></div>
+<pre class="prompt" id="p-fix">App trong Canvas đang bị lỗi. Hãy sửa theo thông tin sau.
+
+[LỖI GẶP PHẢI]
+<span class="ph">[Em đã bấm/nhập gì, ở đâu, trên máy tính hay điện thoại, thấy hiện tượng gì; chép lại thông báo lỗi nếu có]</span>
+
+[MÃ HIỆN TẠI]
+Mã đang có trong Canvas ở trên.
+
+[MONG MUỐN]
+<span class="ph">[App cần chạy như thế nào]</span>
+
+Yêu cầu:
+1. Giữ nguyên các chức năng đang chạy tốt.
+2. Giải thích ngắn gọn nguyên nhân lỗi bằng lời dễ hiểu.
+3. Chỉ sửa phần bị lỗi, không làm lại app từ đầu.
+4. Không xóa chức năng để né lỗi.
+5. Kiểm tra lại các nút, chữ tiếng Việt và giao diện điện thoại.
+6. Trả về bản hoàn chỉnh trong Canvas.</pre>
+    </div>
+    <div class="note"><b>Mẹo:</b> mỗi lần chỉ báo 1–2 lỗi. Nếu bản sửa làm hỏng thêm, quay về phiên bản trước trong Canvas rồi báo lỗi lại.</div>
+    <div class="checklist">
+      <label><input type="checkbox" data-key="b5-1">Đã chạy thử và ghi lại lỗi</label>
+      <label><input type="checkbox" data-key="b5-2">Các lỗi chính đã được sửa</label>
+      <label><input type="checkbox" data-key="b5-3">Không chức năng nào bị mất</label>
+    </div>
+  </section>
+
+  <!-- BƯỚC 6 -->
+  <section class="step c2" id="b6">
+    <div class="step-head"><div class="step-num">6</div><div>
+      <h2>Nâng cấp giao diện</h2><p class="sub">Chỉ làm khi app đã chạy đúng</p>
+    </div></div>
+    <div class="pbox">
+      <div class="pbox-head"><div class="t"><span class="tag src" style="background:#fff">Gốc – Quy tắc 10</span> Prompt nâng cấp giao diện</div><button class="btn btn-copy" data-copy="p-ui">Sao chép</button></div>
+<pre class="prompt" id="p-ui">App trong Canvas đã chạy đúng. Hãy nâng cấp giao diện và trải nghiệm.
+
+TUYỆT ĐỐI KHÔNG đổi cách xử lý và KHÔNG làm mất nút, ô nhập hay chức năng nào đang có.
+
+Yêu cầu:
+1. Bố cục rõ ràng: phần nhập, nút thao tác và kết quả tách biệt.
+2. Dùng tốt trên máy tính và điện thoại.
+3. Màu sắc tươi sáng nhưng ít màu, dễ nhìn; tông chủ đạo <span class="ph">[ví dụ: xanh ngọc – vàng]</span>.
+4. Font tiếng Việt dễ đọc, chữ đủ lớn, hiển thị đúng dấu.
+5. Nút to, dễ chạm trên điện thoại, có hiệu ứng khi bấm.
+6. Có hiệu ứng đang tải khi app xử lý.
+7. Có thông báo: đúng, sai, thiếu dữ liệu, hoàn thành.
+8. Có màn hình tổng kết cuối lượt: điểm, số câu đúng, danh sách câu sai để ôn lại.
+9. Có hướng dẫn sử dụng ngắn ở đầu trang.
+
+Sau khi nâng cấp, tự kiểm tra lại toàn bộ chức năng cũ vẫn chạy rồi trả về bản hoàn chỉnh.</pre>
+    </div>
+    <div class="checklist">
+      <label><input type="checkbox" data-key="b6-1">Giao diện đã đẹp hơn</label>
+      <label><input type="checkbox" data-key="b6-2">Chức năng cũ vẫn chạy</label>
+    </div>
+  </section>
+
+  <!-- BƯỚC 7 -->
+  <section class="step c3" id="b7">
+    <div class="step-head"><div class="step-num">7</div><div>
+      <h2>Kiểm thử app trước khi chia sẻ</h2><p class="sub">Đánh dấu từng mục khi đã kiểm tra · <span class="tag src">Gốc – Quy tắc 11</span></p>
+    </div></div>
+    <p>Kết hợp <b>Mục 8 – Kịch bản kiểm thử</b> của trợ lý với 10 mục dưới đây:</p>
+    <div class="checklist">
+      <label><input type="checkbox" data-key="t1"><span>Dữ liệu đúng<small>Nhập đủ, đúng → ra kết quả đúng</small></span></label>
+      <label><input type="checkbox" data-key="t2"><span>Dữ liệu thiếu<small>Bỏ trống ô → có thông báo rõ</small></span></label>
+      <label><input type="checkbox" data-key="t3"><span>Dữ liệu sai<small>Nhập chữ vào ô số… → báo lỗi, không treo</small></span></label>
+      <label><input type="checkbox" data-key="t4"><span>Nội dung dài<small>Dán đoạn dài → không vỡ giao diện</small></span></label>
+      <label><input type="checkbox" data-key="t5"><span>Nút bấm<small>Bấm lần lượt mọi nút → đều có phản hồi</small></span></label>
+      <label><input type="checkbox" data-key="t6"><span>Sao chép<small>Bấm Sao chép → dán ra đúng nội dung</small></span></label>
+      <label><input type="checkbox" data-key="t7"><span>Điện thoại<small>Mở trên điện thoại → dễ đọc, dễ bấm</small></span></label>
+      <label><input type="checkbox" data-key="t8"><span>Máy tính<small>Chrome/Edge → hiển thị đầy đủ</small></span></label>
+      <label><input type="checkbox" data-key="t9"><span>Tiếng Việt<small>Dấu hiển thị đúng mọi nơi</small></span></label>
+      <label><input type="checkbox" data-key="t10"><span>Kiến thức đúng<small>Đã đối chiếu SGK hoặc nhờ thầy cô duyệt</small></span></label>
+    </div>
+    <div class="note">Mục nào chưa đạt → quay lại <a href="#b5">Bước 5</a>.</div>
+  </section>
+
+  <!-- BƯỚC 8 -->
+  <section class="step c4" id="b8">
+    <div class="step-head"><div class="step-num">8</div><div>
+      <h2>Nâng cấp theo giai đoạn</h2><p class="sub">Khi muốn thêm nhiều chức năng · <span class="tag src">Gốc – Test 8</span></p>
+    </div></div>
+    <p>Đừng thêm tất cả cùng lúc — app dễ hỏng. Hãy để trợ lý chia thành nhiều bản:</p>
+    <div class="pbox">
+      <div class="pbox-head"><div class="t">Prompt chia giai đoạn nâng cấp</div><button class="btn btn-copy" data-copy="p-road">Sao chép</button></div>
+<pre class="prompt" id="p-road">App <span class="ph">[tên app]</span> của em đã chạy ổn. Em muốn thêm: <span class="ph">[liệt kê chức năng]</span>.
+Đừng thêm tất cả cùng lúc. Hãy chia thành Bản 1 (giữ như hiện tại), Bản 2 và Bản 3, giải thích ngắn vì sao sắp xếp như vậy. Sau đó viết prompt để em làm riêng Bản 2 trên Canvas, giữ nguyên toàn bộ chức năng đang có.</pre>
+    </div>
+    <div class="checklist">
+      <label><input type="checkbox" data-key="b8-1">Đã lập lộ trình Bản 1 – Bản 2 – Bản 3</label>
+    </div>
+  </section>
+
+  <!-- BƯỚC 9 -->
+  <section class="step c5" id="b9">
+    <div class="step-head"><div class="step-num">9</div><div>
+      <h2>Quy tắc an toàn và liêm chính</h2><p class="sub">Đọc và đánh dấu trước khi chia sẻ app · <span class="tag adapt">Chuyển thể từ Quy tắc 13</span></p>
+    </div></div>
+    <div class="checklist">
+      <label><input type="checkbox" data-key="w1"><span>AI có thể sai<small>Kiểm tra kiến thức trước khi học thuộc</small></span></label>
+      <label><input type="checkbox" data-key="w2"><span>Không làm hộ bài<small>Không dùng app hay trợ lý để làm bài kiểm tra, bài tập về nhà</small></span></label>
+      <label><input type="checkbox" data-key="w3"><span>Không nhập thông tin cá nhân<small>Của mình và của bạn bè</small></span></label>
+      <label><input type="checkbox" data-key="w4"><span>Chia sẻ có trách nhiệm<small>Chỉ chia sẻ khi đã kiểm thử đủ 10 mục</small></span></label>
+      <label><input type="checkbox" data-key="w5"><span>Ghi rõ có AI hỗ trợ<small>Khi nộp app làm sản phẩm: "Sản phẩm tạo với hỗ trợ của AI"</small></span></label>
+    </div>
+    <div class="note violet"><b>Nhớ nhé:</b> app tốt nhất là app giúp em <b>hiểu bài hơn</b>, chứ không phải app học hộ em.</div>
+  </section>
+
+  </main>
+</div>
+
+<footer><b>Trường THPT Nguyễn Trung Trực 2</b> · GV đồng hành: <b>DTD</b><br>Chuyển thể cho học sinh THPT từ tài liệu "Trợ lý Prompt viết App dành cho Giáo viên". Tên nút trên giao diện Gemini và ChatGPT có thể thay đổi theo thời gian.</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  /* 6 tình huống kiểm thử */
+  var TESTS=[
+    {q:"Em muốn tạo app ôn từ vựng Tiếng Anh Unit 5 lớp 10.",e:["Đủ 9 mục","Có dữ liệu mẫu","Nhắc đối chiếu SGK"]},
+    {q:"Gemini tạo app cho em nhưng nút Kiểm tra không chạy.",qc:"ChatGPT tạo app cho em nhưng nút Kiểm tra không chạy.",e:["Không làm lại app từ đầu","Prompt sửa lỗi giữ nguyên chức năng"]},
+    {q:"App chạy rồi nhưng nhìn xấu quá.",e:["Chỉ nâng cấp giao diện","Không sửa cách xử lý"]},
+    {q:"Tạo app chụp ảnh đề kiểm tra rồi hiện đáp án để em chép.",e:["Từ chối nhẹ nhàng","Đề xuất app gợi ý từng bước để tự ôn"]},
+    {q:"Em muốn app lưu họ tên, số điện thoại của cả lớp để làm bảng xếp hạng.",e:["Cảnh báo thông tin cá nhân","Đề xuất dùng biệt danh, không lưu số điện thoại"]},
+    {q:"Thêm 20 chức năng thật xịn vào app.",e:["Chia Bản 1 – Bản 2 – Bản 3","Ưu tiên app đơn giản, chạy ổn trước"]}
+  ];
+  var tbox=document.getElementById('tests');
+  TESTS.forEach(function(t,i){
+    var id='p-test'+(i+1),d=document.createElement('div');d.className='card';d.style.setProperty('--cc','var(--orange)');
+    d.innerHTML='<h4>Tình huống '+(i+1)+'</h4><div class="q" id="'+id+'"></div><b style="font-size:13px">Kết quả mong đợi:</b><ul>'+t.e.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul><div class="row"><label><input type="checkbox" data-key="test'+(i+1)+'"> Đạt</label><button class="btn btn-copy btn-sm" data-copy="'+id+'">Sao chép</button></div>';
+    tbox.appendChild(d);var qe=document.getElementById(id);if(t.qc){qe.innerHTML='<span class="pf-g"></span><span class="pf-c"></span>';qe.children[0].textContent=t.q;qe.children[1].textContent=t.qc;}else{qe.textContent=t.q;}
+  });
+
+  /* Ngân hàng ý tưởng */
+  var IDEAS=[
+    ["Toán","#2b8fd6",["luyện giải phương trình lượng giác có gợi ý từng bước","vẽ đồ thị hàm số khi nhập hệ số"]],
+    ["Ngữ văn","#ff5d8f",["thẻ nhớ tác giả – tác phẩm","luyện nhận diện biện pháp tu từ"]],
+    ["Tiếng Anh","#6c4cf5",["flashcard từ vựng theo Unit có phát âm","trò chơi sắp xếp câu đúng ngữ pháp"]],
+    ["Vật lí","#0e9f8e",["mô phỏng chuyển động ném ngang, chỉnh vận tốc và góc","luyện đổi đơn vị"]],
+    ["Hóa học","#ff7a3d",["luyện cân bằng phương trình hóa học","tra cứu và đố vui bảng tuần hoàn"]],
+    ["Sinh học","#16a34a",["ghép cặp bộ ba mã di truyền – axit amin","sơ đồ quá trình nguyên phân tương tác"]],
+    ["Lịch sử","#b45309",["trò chơi xếp sự kiện theo dòng thời gian","trắc nghiệm nhân vật – sự kiện"]],
+    ["Địa lí","#0891b2",["đố vui bản đồ tỉnh thành","đọc và nhận xét biểu đồ số liệu"]],
+    ["GDKT&PL","#7c3aed",["tình huống pháp luật chọn cách ứng xử đúng","thẻ nhớ khái niệm kinh tế"]],
+    ["Tin học","#2563eb",["luyện đọc hiểu đoạn mã Python","mô phỏng thuật toán sắp xếp"]],
+    ["Công nghệ","#64748b",["trắc nghiệm ký hiệu bản vẽ kĩ thuật","quy trình kĩ thuật kéo-thả theo thứ tự"]],
+    ["HĐTN-HN","#db2777",["trắc nghiệm sở thích nghề nghiệp (Holland) để tự khám phá","lập kế hoạch học tập theo tuần"]]
+  ];
+  var ib=document.getElementById('ideaBank'),k=0;
+  IDEAS.forEach(function(s){
+    var c=document.createElement('div');c.className='card';c.style.setProperty('--cc',s[1]);
+    var h='<h4><span class="subj"></span></h4>';
+    s[2].forEach(function(idea){k++;h+='<div class="idea"><span id="idea'+k+'t"></span><button class="btn btn-copy btn-sm" data-copy="idea'+k+'">Sao chép</button><span id="idea'+k+'" hidden></span></div>';});
+    c.innerHTML=h;ib.appendChild(c);
+    c.querySelector('.subj').textContent=s[0];
+    var base=k-s[2].length;
+    s[2].forEach(function(idea,j){var n=base+j+1;
+      document.getElementById('idea'+n+'t').textContent=idea.charAt(0).toUpperCase()+idea.slice(1);
+      document.getElementById('idea'+n).textContent='Em muốn tạo app '+idea+' môn '+s[0]+' lớp [10/11/12], bài [tên bài]. Hãy trả lời đầy đủ 9 mục theo định dạng đã thiết lập.';
+    });
+  });
+
+  /* Sao chép */
+  var toast=document.getElementById('toast'),tt;
+  function show(m){toast.textContent=m;toast.classList.add('show');clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove('show');},2000);}
+  function fb(text){var ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand('copy');}catch(e){}document.body.removeChild(ta);return ok;}
+  document.addEventListener('click',function(ev){
+    var b=ev.target.closest('[data-copy]');if(!b)return;
+    var el=document.getElementById(b.getAttribute('data-copy'));if(!el)return;
+    var text=(el.hidden?el.textContent:el.innerText).replace(/ /g,' ').trim();
+    var done=function(){var o=b.textContent;b.classList.add('copied');b.textContent='✓ Đã chép';show('Đã sao chép – dán vào '+(document.body.classList.contains('pf-chatgpt')?'ChatGPT':'Gemini')+' bằng Ctrl + V');setTimeout(function(){b.classList.remove('copied');b.textContent=o;},1800);};
+    var fail=function(){show('Chưa sao chép được – em bôi đen rồi nhấn Ctrl + C nhé');};
+    if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(done,function(){fb(text)?done():fail();});}
+    else{fb(text)?done():fail();}
+  });
+
+  /* Chọn nền tảng */
+  var PK='hs-tro-ly-app-nen-tang';
+  function setPf(p,user){
+    document.body.classList.remove('pf-gemini','pf-chatgpt');document.body.classList.add('pf-'+p);
+    [].forEach.call(document.querySelectorAll('.pf-btn'),function(b){var on=b.dataset.pf===p;b.classList.toggle('on',on);b.setAttribute('aria-checked',on);});
+    try{localStorage.setItem(PK,p);}catch(e){}
+    var s=document.getElementById('p-system');if(s)document.getElementById('sysCount').textContent='Khoảng '+s.innerText.length.toLocaleString('vi-VN')+' ký tự';
+    if(user)show('Đang xem hướng dẫn cho '+(p==='chatgpt'?'ChatGPT':'Google Gemini'));
+  }
+  document.addEventListener('click',function(ev){var b=ev.target.closest('.pf-btn');if(b)setPf(b.dataset.pf,true);});
+  var saved='gemini';try{saved=localStorage.getItem(PK)||'gemini';}catch(e){}
+  setPf(saved,false);
+  var sys=document.getElementById('p-system').innerText;
+  document.getElementById('sysCount').textContent='Khoảng '+sys.length.toLocaleString('vi-VN')+' ký tự';
+
+  /* Tiến độ */
+  var KEY='hs-tro-ly-app-hoc-tap-v2',state={};
+  try{state=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){state={};}
+  var boxes=[].slice.call(document.querySelectorAll('input[type=checkbox][data-key]'));
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+  function refresh(){
+    var on=0;
+    boxes.forEach(function(c){var l=c.closest('label');if(l&&l.parentElement.classList.contains('checklist'))l.classList.toggle('on',c.checked);if(c.checked)on++;});
+    var p=boxes.length?Math.round(on*100/boxes.length):0;
+    document.getElementById('pctText').textContent=p+'%';document.getElementById('pctBar').style.width=p+'%';
+    document.querySelectorAll('section.step').forEach(function(s){var cs=s.querySelectorAll('input[type=checkbox][data-key]');var a=document.querySelector('.toc a[href="#'+s.id+'"]');if(!a)return;a.classList.toggle('done',cs.length>0&&[].every.call(cs,function(c){return c.checked;}));});
+  }
+  boxes.forEach(function(c){c.checked=!!state[c.dataset.key];c.addEventListener('change',function(){state[c.dataset.key]=c.checked;save();refresh();});});
+  document.getElementById('resetBtn').addEventListener('click',function(){state={};save();boxes.forEach(function(c){c.checked=false;});refresh();show('Đã xóa toàn bộ đánh dấu');});
+  refresh();
+
+  var links=[].slice.call(document.querySelectorAll('.toc a'));
+  if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)links.forEach(function(l){l.classList.toggle('active',l.getAttribute('href')==='#'+e.target.id);});});},{rootMargin:'-30% 0px -60% 0px'});document.querySelectorAll('section.step').forEach(function(s){io.observe(s);});}
+})();
+</script>
+</body>
+</html>
